@@ -1,0 +1,6 @@
+services:
+  - type: worker
+    name: gift-bot
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: python bot.py
