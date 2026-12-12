@@ -1,4 +1,5 @@
 import asyncio
+import os
 from aiogram import Bot, Dispatcher, types
 from aiogram.filters import Command
 
@@ -6,6 +7,8 @@ BOT_TOKEN = "9229681315:AAEOXLRLbbAIxIwYa-qqv9cmcW5j8OQs3zM"
 
 bot = Bot(token=BOT_TOKEN)
 dp = Dispatcher()
+
+os.makedirs("music", exist_ok=True)
 
 @dp.message(Command("start"))
 async def cmd_start(message: types.Message):
@@ -21,24 +24,31 @@ async def cmd_start(message: types.Message):
     )
     await message.answer(welcome_text, reply_markup=keyboard)
 
+@dp.message(Command("upload"))
+async def upload_song(message: types.Message):
+    if message.audio:
+        file_name = message.audio.file_name
+        file = await bot.get_file(message.audio.file_id)
+        await bot.download_file(file.file_path, f"music/{file_name}")
+        await message.answer(f"✅ Песня {file_name} сохранена на сервере!")
+    else:
+        await message.answer("❌ Пришли песню с командой /upload")
+
 @dp.message(lambda message: message.text == "🎵 Получить плейлист")
 async def send_playlist(message: types.Message):
     await message.answer("Держи плейлист! Надеюсь, тебе зайдет. Слушай по порядку 🎧")
     
-    await message.answer_audio("CQACAgIAAxkBAAElg_hrHYSlAaPftM-3t4WzTWODGzPtrQAC_KoAArC_8UgsLAZySCVWtz0E", title="Zoloto - непроизошло")
-    await message.answer_audio("CQACAgIAAxkBAAElg_5rHYVsx9547QUIGqP_B8rZ5vGQ6AACCasAArC_8UiZ790YonWg-T0E", title="Монеточка - Селфхарм")
-    await message.answer_audio("CQACAgIAAxkBAAElhAJrHYWvgQa5Oh4sE_SRrwe5bSLyIQACC6sAArC_8UgvkW3TRaeXGj0E", title="Дайте танк - Люди")
-    await message.answer_audio("CQACAgIAAxkBAAElhARrHYX7PitSmz3RcV9ZpqpL259MjgACDqsAArC_8Ui7adX0iAZaVz0E", title="Дайте танк - Смешно")
-    await message.answer_audio("CQACAgIAAxkBAAElhAhrHYY00B6cXn62X7UfteukDCHDowACEqsAArC_8Uj5v17FG2eJrT0E", title="Noize MC - Эгоизм")
-    await message.answer_audio("CQACAgIAAxkBAAElhAxrHYZezDrt_lZ-r9VH-mmZz6o6bgACFKsAArC_8Ujiv08p-CoTIz0E", title="KSB muzic - Но я то же")
-    await message.answer_audio("CQACAgIAAxkBAAElhA5rHYZ6KPAxiC8wZL6NAqVfaeOWjgACFqsAArC_8UgXYmqJYTZ-gD0E", title="KSB muzic - Я вытащу тебя со дна")
-    await message.answer_audio("CQACAgIAAxkBAAElhBZrHYaaiiINNBc4-ImMOD8YUbuAAAMYqwACsL_xSHvC1IzItHa7PQQ", title="Валентин Стрыкало - Всё решено")
-    await message.answer_audio("CQACAgIAAxkBAAElhDJrHYhrNJRUQiL8kEM6Qh3JtML7SwACO6sAArC_8UhYaFUalPlYmj0E", title="Валентин Стрыкало - Кладбище самолётов")
-    await message.answer_audio("CQACAgIAAxkBAAElhBhrHYa0c0zGUz6QbWQbwXxkf8tEDwACGqsAArC_8UiBJE0F_t0rHT0E", title="Cheekface - I Feel So Weird")
-    await message.answer_audio("CQACAgIAAxkBAAElhBprHYbTnn2g0h0M4SEB5GYMbT0ozAACHasAArC_8UiZgngbni_xUD0E", title="Waitress - Never Ever Getting Rid Of Me")
-    await message.answer_audio("CQACAgIAAxkBAAElhB9rHYb7zpX_BHCaG8TgM_SmdS8JHwACIasAArC_8UiBoZsChiHxRT0E", title="Wolf Parade - I'll Believe in Anything")
-    await message.answer_audio("CQACAgIAAxkBAAElhCRrHYcbD2RvujPefeZrgHOl0hZIgAACI6sAArC_8UhjAY1obVxwsT0E", title="Måneskin - Chosen")
-    await message.answer_audio("CQACAgIAAxkBAAElhChrHYcsT2Ge3IMTNTBxs5AUhrb0-wACJasAArC_8Ui-e1cSQ5pJPD0E", title="Twenty One Pilots - Stressed Out")
+    songs = [
+        "song1.mp3", "song2.mp3", "song3.mp3", "song4.mp3", "song5.mp3",
+        "song6.mp3", "song7.mp3", "song8.mp3", "song9.mp3", "song10.mp3",
+        "song11.mp3", "song12.mp3", "song13.mp3", "song14.mp3"
+    ]
+    
+    for song in songs:
+        if os.path.exists(f"music/{song}"):
+            await message.answer_audio(types.FSInputFile(f"music/{song}"), title=song)
+        else:
+            await message.answer(f"⚠️ Файл {song} не найден на сервере")
     
     await message.answer("С Новым годом! 🎄❤️")
 
