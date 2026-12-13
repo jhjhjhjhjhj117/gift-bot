@@ -46,10 +46,10 @@ async def send_playlist(message: types.Message):
         
         for msg_id in message_ids:
             try:
-                await bot.copy_message(chat_id=message.chat.id, from_chat_id=MY_ID, message_id=msg_id)
-                await asyncio.sleep(1.5)
+                await bot.forward_message(chat_id=message.chat.id, from_chat_id=MY_ID, message_id=msg_id)
+                await asyncio.sleep(2)
             except Exception:
-                await asyncio.sleep(1.5)
+                await asyncio.sleep(2)
                 
         await message.answer("С Новым годом! 🎄❤️")
         
