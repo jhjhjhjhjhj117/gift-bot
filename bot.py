@@ -45,7 +45,7 @@ async def send_playlist(message: types.Message):
     for file_id in file_ids:
         try:
             await message.answer_audio(file_id)
-            await asyncio.sleep(1)
+            await asyncio.sleep(2.5)
         except Exception:
             pass
             
